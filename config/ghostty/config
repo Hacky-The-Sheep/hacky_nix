@@ -8,5 +8,6 @@ title = "󰮯 󰇘 󰊠 󰇘 󱙝 󰇘 "
 # Font
 font-size = 16
 # font-family = Iosevka
-font-family = Departure Mono
+# font-family = Departure Mono
+font-family = OpenMono
 theme = noctalia

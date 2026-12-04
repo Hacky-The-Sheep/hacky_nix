@@ -10,4 +10,5 @@ opacity = 0.5
 size = 16
 
 [font.normal]
-family = "Departure Mono"
+family = "OpenMono"
+# family = "Iosevka"

@@ -60,7 +60,7 @@
       fonts.fontconfig.defaultFonts = {
         sansSerif = [ "IBM Plex Sans" ];
         serif = [ "IBM Plex Serif" ];
-        monospace = [ "Departure Mono" ];
+        monospace = [ "OpenMono" ];
       };
     };
 }

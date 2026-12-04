@@ -14,10 +14,23 @@
             "context": 32768,
             "output": 8192
           }
+        },
+        "inkling-2-mini-nodraft": {
+          "name": "Inkling 2 Mini (ollama)",
+          "limit": {
+            "context": 32768,
+            "output": 16384
+          }
         }
       }
     }
   },
   "model": "ollama/qwen3:30b-a3b",
-  "small_model": "ollama/qwen3:30b-a3b"
+  "small_model": "ollama/qwen3:30b-a3b",
+  "command": {
+    "sotd": {
+      "description": "Saint/feast of the day from the FSSPX 1962 ordo (optional date, e.g. tomorrow)",
+      "template": "Run this exact shell command and use ONLY its output to answer:\n\n~/.config/opencode/scripts/sotd.sh $ARGUMENTS\n\nReport the feast or saint, its class, liturgical color, and any notes (observances, commemorations, Vespers) exactly as the output gives them. Do not add saints, ranks, or details that are not in the output. If the command fails or finds no entry, say so plainly instead of guessing."
+    }
+  }
 }

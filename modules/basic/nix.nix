@@ -1,19 +1,22 @@
 {
-  flake.nixosModules.nix = {
-    nix = {
-      settings.experimental-features = [
-        "nix-command"
-        "flakes"
-      ];
+  flake.nixosModules.nix =
+    { pkgs, ... }:
+    {
+      nix = {
+        settings.experimental-features = [
+          "nix-command"
+          "flakes"
+        ];
 
-      gc = {
-        automatic = true;
-        dates = "weekly";
-        options = "--delete-older-than 7d";
+        gc = {
+          automatic = true;
+          dates = "weekly";
+          options = "--delete-older-than 7d";
+        };
       };
+
+      nixpkgs.config.allowUnfree = true;
+
+      environment.systemPackages = [ pkgs.tack ];
     };
-
-    nixpkgs.config.allowUnfree = true;
-
-  };
 }
