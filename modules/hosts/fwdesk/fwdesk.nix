@@ -28,6 +28,7 @@
       # };
       modules = with self.nixosModules; [
         fwdesk
+        fwdesk-ai
 
         ## Basic
         ai
