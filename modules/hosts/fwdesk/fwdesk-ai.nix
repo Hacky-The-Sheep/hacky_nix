@@ -3,17 +3,19 @@
 ## amdgpu.gttsize / ttm.pages_limit (nixos-hardware) raise to 48 GiB.
 {
   flake.nixosModules.fwdesk-ai =
-    { config, pkgs, ... }:
+    { pkgs, ... }:
     let
       # fwdesk's Tailscale address (`tailscale ip -4`); stable for the life of the node.
       tailscaleIP = "100.122.93.27";
     in
     {
       ## Ollama (OpenAI-compatible API on 127.0.0.1:11434/v1)
-      ## Serves Inkling 2 Mini only; inkling-2-mini is pulled by ollama-inkling-nodraft.
+      ## Serves Gemma 4 26B-A4B (MoE, ~4B active, vision). Planned: switch to qwen4:35b-a3b
+      ## once nixpkgs ships ollama >= 0.40.21 (0.40.18 refuses it).
       services.ollama = {
         enable = true;
         package = pkgs.ollama-vulkan;
+        loadModels = [ "gemma4:26b" ]; # pulled on service start
         environmentVariables = {
           OLLAMA_IGPU_ENABLE = "1"; # Vulkan build skips iGPUs (the 8060S) by default and falls back to CPU
           OLLAMA_FLASH_ATTENTION = "1";
@@ -22,39 +24,6 @@
           OLLAMA_KEEP_ALIVE = "30m";
           OLLAMA_MAX_LOADED_MODELS = "1";
         };
-      };
-
-      ## Inkling 2 Mini (26B-A5B, ~19 GB IQ4_NL). Same workaround as work-ai.nix:
-      ## the library tag bundles a DFlash speculative-decoding draft that fails to load on
-      ## ollama 0.40.18 ("joint_proj.weight has wrong shape"). Build
-      ## `inkling-2-mini-nodraft` from the same weights + vision projector, minus the draft.
-      ## Re-run after an ollama update: `sudo systemctl restart ollama-inkling-nodraft`.
-      systemd.services.ollama-inkling-nodraft = {
-        description = "Create inkling-2-mini-nodraft in Ollama";
-        after = [ "ollama.service" "network-online.target" ];
-        wants = [ "network-online.target" ];
-        requires = [ "ollama.service" ];
-        wantedBy = [ "multi-user.target" ];
-        environment.OLLAMA_HOST = "127.0.0.1:11434";
-        path = [ config.services.ollama.package pkgs.curl pkgs.gnugrep pkgs.gnused pkgs.coreutils ];
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-          DynamicUser = true;
-          Restart = "on-failure";
-          RestartSec = 30;
-        };
-        script = ''
-          until curl -sf http://$OLLAMA_HOST/api/version >/dev/null; do sleep 1; done
-          ollama pull inkling-2-mini
-          mapfile -t blobs < <(ollama show --modelfile inkling-2-mini | sed -n 's|^FROM .*/sha256-\([0-9a-f]\{64\}\)$|\1|p')
-          [ "''${#blobs[@]}" -eq 2 ] || { echo "expected model + projector, got: ''${blobs[*]}" >&2; exit 1; }
-          curl -sf http://$OLLAMA_HOST/api/create -d @- <<EOF
-          {"model":"inkling-2-mini-nodraft","stream":false,
-           "files":{"model.gguf":"sha256:''${blobs[0]}","mmproj.gguf":"sha256:''${blobs[1]}"},
-           "template":"{{ .Prompt }}","renderer":"inkling2","parser":"inkling2"}
-          EOF
-        '';
       };
 
       ## Open WebUI at http://${tailscaleIP}:3000 (Tailscale) and http://10.0.0.56:3000 (LAN).

@@ -79,7 +79,7 @@ output "DP-4" {
 
     mode "3440x1440@120.000"
     variable-refresh-rate
-    scale 1
+    scale 1.25
     transform "normal"
     position x=1280 y=0
 }
