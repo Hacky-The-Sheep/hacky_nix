@@ -34,6 +34,7 @@
         unzip
         usbutils
         wget
+        zellij
 
         # CLI
         btop

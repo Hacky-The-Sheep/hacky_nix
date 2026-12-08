@@ -114,6 +114,15 @@
           ANONYMIZED_TELEMETRY = "False";
           DO_NOT_TRACK = "True";
           SCARF_NO_ANALYTICS = "True";
+          # Automations validate RRULEs in an anyio to_process worker, which runs the bare
+          # interpreter without the Nix wrapper's sys.path; give it open_webui + its deps.
+          PYTHONPATH =
+            let
+              owui = config.services.open-webui.package;
+            in
+            # makePythonPath drops owui itself (an application, not a python module), so add it by hand.
+            "${owui}/${pkgs.python3.sitePackages}:"
+            + pkgs.python3Packages.makePythonPath owui.propagatedBuildInputs;
         };
       };
       # Start after Tailscale; ip_nonlocal_bind lets it bind even if the address isn't up yet.

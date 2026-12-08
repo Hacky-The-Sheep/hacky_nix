@@ -40,6 +40,7 @@
         hyprland
         nixos-hardware-fwDesk
         noctalia
+        luciole
 
         ## Fun
         content-creation

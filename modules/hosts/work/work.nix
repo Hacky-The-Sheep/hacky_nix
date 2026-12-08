@@ -20,6 +20,7 @@
       modules = with self.nixosModules; [
         work
         work-ai
+        work-simplex
 
         ## Basic
         ai
@@ -40,6 +41,7 @@
         hyprland
         # nixos-hardware
         noctalia
+        luciole
 
         ## Fun
         content-creation

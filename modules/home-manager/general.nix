@@ -53,6 +53,7 @@
         noctalia = mkLink "noctalia";
         nushell = mkLink "nushell";
         opencode = mkLink "opencode";
+        zellij = mkLink "zellij";
       };
     };
 }

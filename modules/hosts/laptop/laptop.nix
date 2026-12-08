@@ -48,6 +48,7 @@
         hyprland
         nixos-hardware-fw16
         noctalia
+        luciole
 
         ## Fun
         content-creation
